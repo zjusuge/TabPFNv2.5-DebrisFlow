@@ -4,7 +4,11 @@ This repository contains the benchmark code, processed inventories, saved predic
 
 ## Verify the results
 
-The [evidence map](revision/EVIDENCE_MAP.md) connects the figures and tables to their data. The three scripts below check the supplementary results from saved predictions. They use Python 3.9 or later and its standard library. No GPU, model download or retraining is required.
+[Download ESM_2.zip](https://raw.githubusercontent.com/zjusuge/TabPFNv2.5-DebrisFlow/main/ESM_2.zip) for Tables S12 to S15. The archive contains the held-out predictions, validation splits, model settings and verification scripts. All 25 data, configuration and code files are identical to those in [revision/round2](revision/round2/). The accompanying README explains how to run the checks after extraction.
+
+**SHA-256** `469a567cfd4c0b94cbf152387ffa3df369dd0ba3f41ac34abdc27ce82ade7fa3`
+
+The [evidence map](revision/EVIDENCE_MAP.md) connects the figures and tables to their data. Run the following commands from the repository root to check the supplementary results against the saved predictions. They use Python 3.9 or later and its standard library. No GPU, model download or retraining is required.
 
     python revision/round2/verify_scores.py
     python revision/round2/verify_table_s12.py
