@@ -1,69 +1,45 @@
-# Sediment-source information and small-sample debris-flow volume prediction
+# Small-sample prediction of debris-flow volume using a pretrained tabular foundation model
 
-Code and saved evidence accompanying **Sediment-source information improves small-sample prediction of maximum recorded debris-flow volume with a pretrained tabular model**.
+This repository contains the benchmark code, processed inventories, saved predictions and figures for a study of debris-flow volume in 60 Longmen Shan catchments and a separate analysis of 63 Korean events. The Chinese response is the total volume discharged at the catchment outlet during one reported event, including all surges. Each catchment contributes one volume. The Korean models were trained and tested within Korea.
 
-The study evaluates coseismic deposit inventories using 60 Longmen Shan catchments and a separate benchmark of 63 Korean events. Matched feature removal, model comparisons, regional holdouts and prediction intervals support the environmental interpretation. Model performance depends on predictor information, preprocessing and validation protocol.
+## Verify the results
 
-## Start here
+The [evidence map](revision/EVIDENCE_MAP.md) connects the figures and tables to their data. The three scripts below check the supplementary results from saved predictions. They use Python 3.9 or later and its standard library. No GPU, model download or retraining is required.
 
-- [Reproduction instructions](revision/README.md)
-- [Manuscript evidence map](revision/EVIDENCE_MAP.md)
-- [Additional experiment results](revision/results/)
-- [Archived primary results](revision/archived/)
-- [Updated figures in 900 dpi JPEG format](revision/figures/)
-- [Release changes](CHANGELOG.md)
+    python revision/round2/verify_scores.py
+    python revision/round2/verify_table_s12.py
+    python revision/round2/verify_tables_s13_s15.py
 
-## Evaluation protocols
+- [Data and definitions for Tables S12 to S15](revision/round2/README.md)
+- [Model settings, checkpoints and reproduction instructions](revision/README.md)
+- [Fourteen main figures and four supplementary figures](revision/figures/)
+- [Paired validation workflow](revision/figures/Fig03.jpg) and [study design](revision/figures/Fig04.jpg)
 
-| Analysis | Design | Manuscript evidence |
+## What does the inventory contribute?
+
+The primary comparison used six untransformed predictors and log₁₀ event volume. All eleven models shared the same training and test catchments in ten repetitions of fivefold cross-validation. TabPFN-2.5 used 48 training catchments per fold with fixed pretrained weights and no local hyperparameter tuning. Its mean test-fold R² was 0.9190. Removing coseismic landslide-deposit volume reduced this value to 0.6692. Including the measurement improved mean test-fold R² for every model, by 0.2582 on average.
+
+![Mean test-fold R squared for each model with and without deposit volume](revision/figures/Fig09.jpg)
+
+## How do the validation designs differ?
+
+| Question | Comparison | Evidence |
 |---|---|---|
-| Primary comparison | Ten repetitions of fivefold outer validation; threefold inner validation; 30 TPE trials; raw predictors; 128-member TabPFN | Tables 2 to 4; Figures 5, 7 and 8 |
-| Learning curves | Fixed configurations and outer tests; training sizes 10 to 48 | Figure 9 |
-| Auxiliary diagnostics | Separate seed-42 fivefold evaluation with fixed RF and 128-member TabPFN | Figure 6 |
-| Primary residual intervals | Eight-member TabPFN; internal cross-validation residuals; repeated outer tests | Figure 10 |
-| Korean benchmark | Training and testing within Korean data; fixed conventional configurations | Figure 11 |
-| Transformation and tuning | One fivefold repetition with seed 20260915; threefold inner selection; eight-member TabPFN reference | Tables S4 and S5; Figure S1 |
-| Region holdouts | Six Chinese regions or three Korean districts; RF tuning within training regions | Tables S6 and S7; Figure S2 |
-| Split conformal | Fifteen calibration observations inside each outer training pool; separate fivefold evaluation | Table S8; Figure S3 |
-| Attribution | Full-data SHAP and regional aggregation | Figures 12 and 13; Table S10; Figure S4 |
+| Does a simple regression suffice? | In six regional holdouts, TabPFN reduced pooled log-scale RMSE relative to ordinary least squares by 57.6% with measured deposit volume alone and 63.2% with all six untransformed predictors. Both methods used the same response and training regions. | Table S12 |
+| Does the gain from deposit mapping persist in cubic metres? | Adding deposit volume reduced the regional mean absolute error of TabPFN by 38.4% to 42.5% across four combinations of predictor and response scales. | Table S13 |
+| How does channel geometry affect interpretation? | Channel length and catchment area share information. Four representations of channel geometry test the sensitivity of prediction to these dependencies. | Table S14 |
+| How well do the models predict in Korea? | Across three held-out districts, pooled RMSE in cubic metres for TabPFN was 39.9% lower than for log–log linear regression with terrain and rainfall inputs. Model rankings depend on validation design and error metric. | Table S15 |
+| How often did 90% split-conformal intervals cover the observed volume? | 55 of 60 Longmen Shan catchments and 61 of 63 Korean events. The separate residual analysis covered 553 of 600 repeated test instances from the same 60 Chinese catchments. | Table S8 and Fig. 11 |
 
-Archived results establish the reported values. Reruns can change with package versions, model weights, device and numerical implementation. No numerical tolerance is guaranteed. Historical CSV labels such as `zero-shot` remain as archival identifiers; the manuscript uses **in-context inference**.
+The fitted curves in Fig. 2d describe the full sample. The prediction comparisons in Table S12 use held-out catchments. Mean fold R² and R² computed after pooling predictions have different denominators. The regional comparisons with ordinary least squares apply to the stated input scales. The data support post-earthquake catchment screening. Forecasts for a particular storm would additionally need event-specific rainfall and an updated inventory of channel-connected material.
 
-## Principal results and scope
+## Running the models
 
-- With deposit information, primary TabPFN mean R² is 0.9190; without it, 0.6692. The mean gain across eleven models is 0.2582.
-- In Longmen Shan region holdouts, TabPFN pooled R² is 0.9216 with deposits and 0.6284 without them. RF gives 0.8783 and 0.6873.
-- Korean district holdout R² is 0.7425 for TabPFN and 0.6185 for RF. The primary Korean comparison is close, and RF has lower MAE.
-- Transformed Lasso and Elastic Net match or slightly exceed the eight-member TabPFN reference on the separate sensitivity partitions.
-- Primary residual intervals cover 553/600 repeated test instances at nominal 90%, or 92.2%. Separate split-conformal coverage is 55/60 for China and 61/63 for Korea. The 600 repeated instances reuse 60 catchments.
-
-These are observational prediction results. SHAP describes the fitted model. Direct China-to-Korea transfer was not evaluated. Regional membership is documented; verified individual coordinates, catchment boundaries and time-matched soil and land-use layers are unavailable in the compiled attribute tables.
-
-## Installation and use
-
-Install the inspected versions in `requirements.txt`. TabPFN package version **6.4.1** and model checkpoint version **2.5** are separate identifiers. Obtain the regression checkpoint from the official provider under its applicable terms. Weights are excluded from this repository.
-
-```bash
-pip install -r requirements.txt
-python revision/verify_results.py
-python revision/plot_figures.py --part all
-```
-
-New plots go to `revision/rerun_figures`; delivered figures remain in `revision/figures`.
-
-```bash
-python revision/run_revision.py --part transform
-python revision/run_revision.py --part budget
-python revision/run_revision.py --part foundation --model-path /path/to/tabpfn-v2.5-regressor-v2.5_default.ckpt
-```
-
-Model reruns write to `revision/rerun_results`. The original primary workflow remains in `main.py`. Set `TABPFN_MODEL_PATH` before running it. `FAST_MODE = True` runs a reduced diagnostic, while `False` runs the full design. This entry point requires explicit weights and preserves the requested seed and ensemble size. New reruns remain separate from the archived evidence.
+Install the dependencies in [requirements.txt](requirements.txt) and follow the [workflow guide](revision/README.md). Run the broader verification suite with `python revision/verify_results.py`. The original primary workflow is in `main.py`. Set `TABPFN_MODEL_PATH` to a locally obtained checkpoint. FAST_MODE selects a diagnostic run. Use the full design to reproduce the primary benchmark. The package version and model checkpoint version are separate identifiers. The saved results document the reported analyses. Reruns can vary by software, device and numerical precision.
 
 ## Data and attribution
 
-The datasets are from [Huang et al. (2020)](https://doi.org/10.1016/j.geomorph.2020.107333) and [Lee et al. (2021)](https://doi.org/10.1016/j.enggeo.2020.105979). Their measurement protocols and third-party data rights remain attributable to those sources. Processed records preserve original row identifiers and available regional membership.
-
-Chinese volumes are recorded in 10⁴ m³ and Korean volumes in m³; targets are log₁₀ of the respective numeric volume columns. The Chinese response is the maximum recorded episode volume during 2008 to 2018. Korean responses describe historical individual events during 2011 to 2013.
+The processed Chinese records follow [Huang et al. (2020)](https://doi.org/10.1016/j.geomorph.2020.107333), Table 2. Volumes are in 10⁴ m³. The Korean data follow [Lee et al. (2021)](https://doi.org/10.1016/j.enggeo.2020.105979), with volumes in m³. The regional identifiers preserve the original grouping. The Longmen Shan table lacks individual storm identifiers and verified catchment boundaries.
 
 For TabPFN, cite [Hollmann et al. (2025)](https://doi.org/10.1038/s41586-024-08328-6) and [Grinsztajn et al. (2025)](https://doi.org/10.48550/arXiv.2511.08667).
 

@@ -1,0 +1,38 @@
+# Validation data for Tables S12 to S15
+
+The 25 data, configuration and verification files here reproduce the scientific contents of Online Resource 2. Run these checks from the repository root with Python 3.9 or later. They use only the standard library and require no model weights.
+
+    python revision/round2/verify_scores.py
+    python revision/round2/verify_table_s12.py
+    python revision/round2/verify_tables_s13_s15.py
+
+## Input records and partitions
+The Chinese data in rank_check.csv reproduce Table 2 of Huang et al. (2020), https://doi.org/10.1016/j.geomorph.2020.107333. The original gradient values remain unchanged. The derived column divides relief in metres by channel length in kilometres. Korean inputs follow Lee et al. (2021), https://doi.org/10.1016/j.enggeo.2020.105979. The rainfall field CR_mm denotes cumulative rainfall in the continuous rainfall period. The two countries have separate models.
+
+## Scope and original folds
+This archive supports the analyses reported in Tables S12 to S15. The Longmen Shan comparison of TabPFN and ordinary least squares in Table S12 uses measured predictors and a log10 response. The single-predictor comparison uses measured deposit volume. A separate OLS diagnostic in panel E uses both volumes in the original units. The full-sample fits in panel B describe the observed relationships. Table S13 varies the predictor and response scales for TabPFN.
+
+The files original_fold_log_scores.csv and original_summary.csv contain the archived TabPFN results for sets A and B. The train_rows and test_rows fields use zero-based row numbers. Select kind = primary for the main 50 test folds. The curve rows record the training subsets used in the learning curves. Random validation reported in Table S12 pools the predictions within each repetition before scoring.
+
+## Additional comparisons
+The tables use the matched models and settings reported in the supplementary text. The files metrics.csv, predictions.csv and region_scores.csv contain aggregate, case and regional results. The same_input_ files contain the separate single-input check and the kr_rf_ files the additional Korean forest comparison. These files overlap for common configurations and should be analysed separately. The single-input TabPFN and additional Korean random forest comparisons are exploratory. For the diagnostic fits with all logged geometry variables, catchment 41 caused extreme extrapolation. Those fits do not enter the tabulated model comparison.
+
+## Column definitions
+CN and KR identify China and South Korea. The design.json file lists the feature groups, country-specific row identifiers and model settings. V denotes landslide-deposit volume. Sets A and B include and omit V, respectively. The suffixes noL, noJ and core remove length, gradient or both. HL derives gradient from relief and length. KR4 adds continuous rainfall to three terrain predictors in KR3. OLS denotes ordinary least squares, EN elastic net and RF random forest. The two letters of mode specify predictor and response scales in that order. The letter r denotes raw and l denotes log10. The regional score uses predictions pooled across whole-region holdouts. Random scores are arithmetic means of ten scores, each pooled across the five folds of a single repetition. The additional validation uses seed 20260915. The file splits.json lists zero-based indices for training, testing and inner selection.
+
+The _m3 columns are in cubic metres. direct_m3 uses the inverse transformation alone. adjusted_m3 includes the in-training smearing factor for log fits. log_pred uses log10 units of 10000 cubic metres in China and one cubic metre in Korea. The primary metrics are on the response scale specified in the manuscript. Predictions expressed in different units or averaged in different ways should be compared only within their respective protocols.
+
+## Diagnostics
+The file vif.json contains variance inflation factors and tolerance. The rainfall files describe shared and out-of-range rainfall totals. The interval files record the archived eight-member split-conformal comparisons and additional reference regressions in Korea at nominal 90% coverage. They use the calibration partitions for Table S8. Each row of interval_predictions.csv contains an observed log response y and log interval endpoints lo and hi. These intervals are distinct from the residual intervals in Fig. 11.
+
+## Reproducing Table S12, panels A to E
+Run python verify_table_s12.py in the extracted directory. Only the Python standard library is needed. The script reads rank_check.csv, predictions.csv and the single-predictor TabPFN records in same_input_predictions.csv, checks that test records match across methods, and compares calculated values with table_s12_expected.tsv. The existing script verify_scores.py remains available for the main score checks.
+
+The printed columns correspond to the panel labels in Table S12. The row identifier specifies the feature set, model and predictor and response scales, or the name of the region. Panel A reports log-scale R2 from pooled predictions. Panel B reports three full-sample R2 values fitted to the records in rank_check.csv. Panel C reports random RMSE and MAE followed by regional RMSE and MAE on the log10 scale. Panel D reports n, TabPFN RMSE, OLS RMSE, percentage reductions in RMSE and MAE relative to OLS, and counts for TabPFN and OLS. Panel E reports random and regional RMSE in cubic metres and the regional count. The counts use 0.5 <= adjusted_m3 / observed_m3 <= 2 for point predictions. They are separate from the interval calculations. Reductions use the original scores before rounding. The notes also check the contribution of catchment 36 to the sum of squared errors on the physical scale and the nonpositive raw predictions.
+
+## Additional comparisons in Tables S13 to S15
+Run python verify_tables_s13_s15.py in this directory. The script uses only the Python standard library. It checks that the test case identifiers, observations and partitions match before comparing predictions. Table S13 compares predictor and response scales. Its upper panel reports RMSE and MAE in cubic metres and the regional count within a factor of two for each predictor set and scale combination. The count includes adjusted_m3 / observed_m3 values from 0.5 to 2, inclusive, for one out-of-region prediction per catchment. For an untransformed response, adjusted_m3 and direct_m3 are identical. This is a point prediction criterion, distinct from interval coverage. Table S14 compares the representations of channel geometry and gives variance inflation factors and tolerances. Table S15 includes the exploratory random forest comparison, held-out districts and rainfall support. The script reads the archived case predictions, the original records, vif.json and tables_s13_s15_expected.json. The expected rows follow the column order in the corresponding supplementary tables. Percentage reductions use unrounded metrics. Each random score is an average of ten scores, one per repetition, and each regional summary pools held-out cases before scoring.
+
+The 128-member Korean comparisons in Table S15 use errors in cubic metres. The eight-member comparisons in Tables S6 and S7 use log-scale errors. The regional SHAP contributions for Fig. 13d are in ../results/SHAP_sample_attributions.csv.
+
+For the six-input regional comparison in Section 3.1, filter predictions.csv by country CN, design regional, features A, mode rl and models TabPFN and OLS. Compare absolute log errors using direct_m3 before the training-fold correction. For the note to Table S13, compare TabPFN features A and B with mode rl in metrics.csv and region_scores.csv. These are 128-member results.

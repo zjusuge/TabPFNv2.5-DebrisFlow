@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-17
+
+- Updated the paper title and single-event response definition.
+- Aligned the evidence map, plotting output numbers and all 18 JPEGs with the second revision.
+- Added the paired validation diagram and reproducible numerical terrain for Fig. 3.
+- Included the data, partitions and three independent checks for Tables S12 to S15. The original benchmark outputs are unchanged.
+
 ## 2026-09-16
 
 - Added saved transformation, tuning-budget, selection-score, regional-holdout and split-conformal experiments.

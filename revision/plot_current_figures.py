@@ -207,6 +207,22 @@ def save(fig,name=None,legacy=False):
  for t in fig.findobj(Text):t.set_fontfamily(['Arial','DejaVu Sans'])
  fig.canvas.draw()
  assert all(not ax.get_title(loc=loc) for ax in fig.axes for loc in ['left','center','right'])
+ # Input cells retain earlier figure identifiers. Assign paper numbers at export.
+ if name=='Fig2':
+  ax=main_axes[3]
+  x=b.df_raw.V_landslide_1e4m3.to_numpy()
+  y=b.df_raw.log_V0.to_numpy()
+  from scipy.stats import spearmanr
+  assert len(x)==60 and round(spearmanr(x,y).statistic,3)==.967
+  m,c=np.polyfit(np.log10(x),y,1)
+  assert round(m,3)==1.004
+  u=np.geomspace(x.min(),x.max(),600)
+  ax.add_artist(ax.get_legend())
+  fitted,=ax.plot(u,c+m*np.log10(u),color='#242424',lw=1.2,zorder=2)
+  ax.legend([ax.lines[0],fitted],['Linear fit','Logarithmic fit'],loc='lower right',bbox_to_anchor=(.998,.245),fontsize=7.7,handlelength=2.0,labelspacing=.27,handletextpad=.45,borderpad=.35,framealpha=.95,edgecolor='lightgray')
+ if re.fullmatch(r'Fig[0-9]+',name):
+  i=int(name[3:])
+  name=f'Fig{i+int(i>=5):02d}'
  fig.savefig(QA/f'{name}.jpg',dpi=200,bbox_inches='tight',pad_inches=.06,pil_kwargs={'quality':95})
  fig.savefig(QA/f'{name}.pdf',bbox_inches='tight',pad_inches=.06)
  if '--preview' not in sys.argv:fig.savefig(OUT/f'{name}.jpg',dpi=900,format='jpg',bbox_inches='tight',pad_inches=.06,pil_kwargs={'quality':98,'subsampling':0})
